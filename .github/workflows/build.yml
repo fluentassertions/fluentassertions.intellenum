@@ -1,0 +1,164 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - support-*
+    tags:
+      - '*'
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: "Build, Test, Analyze and Publish"
+    runs-on: windows-latest
+
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+      security-events: write
+      actions: write
+      pull-requests: write
+
+    env:
+      DOTNET_NOLOGO: true
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Setup .NET SDKs
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: |
+          8.0.x
+          11.0.x
+
+    # Exchanges the GitHub OIDC token for a short-lived NuGet API key, so no long-lived secret is needed.
+    - name: Log in to NuGet.org (trusted publishing)
+      id: nuget_login
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: NuGet/login@v1
+      with:
+        user: ${{ vars.NUGET_USER }}
+
+    - name: Run Fallout
+      run: ./build.ps1
+      env:
+        NuGetApiKey: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+        GitHubApiKey: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Check for 'lcov.info' existence
+      id: check_files
+      uses: andstor/file-existence-action@v3
+      with:
+        files: "TestResults/reports/lcov.info"
+
+    - name: Report code coverage
+      uses: k1LoW/octocov-action@v1
+      if: steps.check_files.outputs.files_exists == 'true'
+
+    - name: Check for NuGet package existence
+      id: check_nupkg
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: andstor/file-existence-action@v3
+      with:
+        files: "Artifacts/*.nupkg"
+
+    - name: Attest NuGet package
+      uses: actions/attest@v4
+      if: startsWith(github.ref, 'refs/tags/') && steps.check_nupkg.outputs.files_exists == 'true'
+      with:
+        subject-path: ./Artifacts/*.nupkg
+
+    - name: Upload artifacts
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: artifacts
+        path: |
+          ./Artifacts/*.nupkg
+          ./TestResults/*.trx
+          ./Artifacts/sbom.json
+
+  attach-sbom:
+    name: "Attach SBOM to the release"
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Download artifacts
+      uses: actions/download-artifact@v8
+      with:
+        name: artifacts
+        path: artifacts
+
+    # Fails if the tag was pushed without a release. Create the release and re-run this job in that case.
+    - name: Upload the SBOM
+      run: gh release upload "$GITHUB_REF_NAME" artifacts/Artifacts/sbom.json --clobber
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+
+  only-unit-tests:
+    name: "Run Unit Tests Only"
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Setup .NET SDKs
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: |
+          8.0.x
+          11.0.x
+
+    - name: Run Fallout
+      run: ./build.sh UnitTests
+
+    - name: Upload artifacts
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ runner.os }}-artifacts
+        path: |
+          ./TestResults/*.trx
+
+  publish-test-results:
+    name: "Publish Tests Results"
+    needs: [ build, only-unit-tests ]
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      pull-requests: write
+    if: always()
+
+    steps:
+    - name: Download Artifacts
+      uses: actions/download-artifact@v8
+      with:
+        path: artifacts
+
+    - name: Publish Test Results
+      uses: EnricoMi/publish-unit-test-result-action@v2
+      with:
+        comment_mode: always
+        files: "artifacts/**/**/*.trx"

@@ -1,0 +1,31 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="CI" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/Core/">
+    <Project Path="Src/FluentAssertions.Intellenum/FluentAssertions.Intellenum.csproj">
+      <BuildType Solution="CI|*" Project="Release" />
+    </Project>
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="nuget.config" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Specs/">
+    <File Path="Tests/.editorconfig" />
+    <Project Path="Tests/Approval.Tests/Approval.Tests.csproj">
+      <BuildType Solution="CI|*" Project="Release" />
+    </Project>
+    <Project Path="Tests/FluentAssertions.Intellenum.Specs/FluentAssertions.Intellenum.Specs.csproj">
+      <BuildType Solution="CI|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Project Path="Build/_build.csproj">
+    <BuildType Solution="CI|*" Project="Release" />
+    <Build Project="false" />
+  </Project>
+</Solution>

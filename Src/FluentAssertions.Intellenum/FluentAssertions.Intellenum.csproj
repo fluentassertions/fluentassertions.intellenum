@@ -39,7 +39,7 @@
   <ItemGroup Label="Dependencies">
     <PackageReference Include="FluentAssertions" Version="[8.0.0,9.0.0)" />
     <!-- We only need the attribute, not the source generator and its analyzers -->
-    <PackageReference Include="Intellenum" Version="[2.0.0,3.0.0)" ExcludeAssets="analyzers" />
+    <PackageReference Include="Intellenum" Version="[2.0.1, 3.0.0)" ExcludeAssets="analyzers" />
   </ItemGroup>
 
 </Project>

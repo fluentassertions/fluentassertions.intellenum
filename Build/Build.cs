@@ -268,8 +268,33 @@ class Build : FalloutBuild
                 .SetVersion(SemVer));
         });
 
-    Target Push => _ => _
+    // The specs import the .targets file from the source folder, so only a project that installs the package can prove
+    // that the support is registered automatically.
+    Target VerifyPackageRegistersItself => _ => _
         .DependsOn(Pack)
+        .Executes(() =>
+        {
+            AbsolutePath consumersDirectory = RootDirectory / "Tests" / "PackageConsumers";
+            string[] frameworks = EnvironmentInfo.IsWin ? ["net472", "net8.0"] : ["net8.0"];
+
+            DotNetRun(s => s
+                .SetConfiguration(Configuration.Debug)
+                .SetProperty("IntellenumPackageVersion", SemVer)
+                .SetProperty("RestoreAdditionalProjectSources", ArtifactsDirectory)
+                // NuGet would otherwise reuse the files of a package with the same version from an earlier build
+                .SetProperty("RestorePackagesPath", ArtifactsDirectory / "packages")
+                .SetProperty("RestoreForce", true)
+                .CombineWith(
+                    from project in new[] { "Direct", "Transitive" }
+                    from framework in frameworks
+                    select (project, framework),
+                    (settings, consumer) => settings
+                        .SetProjectFile(consumersDirectory / consumer.project / $"{consumer.project}.csproj")
+                        .SetFramework(consumer.framework)));
+        });
+
+    Target Push => _ => _
+        .DependsOn(VerifyPackageRegistersItself)
         .OnlyWhenDynamic(() => IsTag)
         .ProceedAfterFailure()
         .Executes(() =>

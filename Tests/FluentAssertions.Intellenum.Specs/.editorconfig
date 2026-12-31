@@ -1,0 +1,5 @@
+[*.cs]
+
+# Purpose: Namespace contains too many statements
+# Reason: Triggered by the code that Intellenum generates in the global namespace
+dotnet_diagnostic.AV1500.severity = none

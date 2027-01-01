@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    NuGet automatically imports this file into every project that uses the package. It adds an assembly attribute to that
+    project, which makes Fluent Assertions register the support for Intellenum before the first assertion.
+
+    Fluent Assertions only runs the initializers of assemblies that are already loaded and that reference its exact version.
+    A package cannot guarantee either, so the attribute has to be part of the project that uses the package.
+  -->
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <AssemblyAttribute Include="FluentAssertions.Extensibility.AssertionEngineInitializerAttribute">
+      <_Parameter1>typeof(global::FluentAssertions.Intellenum.IntellenumInitializer)</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+      <_Parameter2>Initialize</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

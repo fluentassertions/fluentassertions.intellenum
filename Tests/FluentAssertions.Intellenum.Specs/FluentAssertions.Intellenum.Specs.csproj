@@ -28,4 +28,7 @@
     <ProjectReference Include="..\..\Src\FluentAssertions.Intellenum\FluentAssertions.Intellenum.csproj" />
   </ItemGroup>
 
+  <!-- NuGet imports this file for users of the package, so the specs rely on the same automatic registration -->
+  <Import Project="..\..\Src\FluentAssertions.Intellenum\build\FluentAssertions.Intellenum.targets" />
+
 </Project>

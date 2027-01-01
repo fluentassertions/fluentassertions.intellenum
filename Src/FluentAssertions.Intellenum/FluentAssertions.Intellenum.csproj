@@ -34,6 +34,8 @@
     <None Include="..\FluentAssertions.png" Pack="true" Visible="false" PackagePath="" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath=""/>
     <None Include="..\..\Artifacts\Readme.md" Pack="true" PackagePath="Readme.md"/>
+    <!-- buildTransitive also registers the package in test projects that only reference it through a shared library -->
+    <None Include="build\FluentAssertions.Intellenum.targets" Pack="true" PackagePath="build;buildTransitive"/>
   </ItemGroup>
 
   <ItemGroup Label="Dependencies">

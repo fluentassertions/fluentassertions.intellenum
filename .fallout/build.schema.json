@@ -36,7 +36,8 @@
         "ScanPackages",
         "UnitTests",
         "UnitTestsNet472",
-        "UnitTestsNet8OrGreater"
+        "UnitTestsNet8OrGreater",
+        "VerifyPackageRegistersItself"
       ]
     },
     "Verbosity": {

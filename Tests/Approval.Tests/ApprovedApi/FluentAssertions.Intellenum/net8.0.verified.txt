@@ -1,2 +1,18 @@
 [assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/fluentassertions/fluentassertions.intellenum")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v8.0", FrameworkDisplayName=".NET 8.0")]
+namespace FluentAssertions.Intellenum
+{
+    public static class EquivalencyPlanExtensions
+    {
+        public static void AddIntellenum(this FluentAssertions.Equivalency.EquivalencyPlan plan) { }
+    }
+    public sealed class IntellenumEquivalencyStep : FluentAssertions.Equivalency.IEquivalencyStep
+    {
+        public IntellenumEquivalencyStep() { }
+        public FluentAssertions.Equivalency.EquivalencyResult Handle(FluentAssertions.Equivalency.Comparands comparands, FluentAssertions.Equivalency.IEquivalencyValidationContext context, FluentAssertions.Equivalency.IValidateChildNodeEquivalency valueChildNodes) { }
+    }
+    public static class IntellenumInitializer
+    {
+        public static void Initialize() { }
+    }
+}

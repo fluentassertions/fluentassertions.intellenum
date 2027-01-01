@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    Prevents that these projects inherit the analyzers and settings of this repository, so they build like a project of a user.
+    They are not part of the solution, because the package they use only exists after the Pack target has run.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net472;net8.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

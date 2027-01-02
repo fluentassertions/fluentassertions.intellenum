@@ -20,7 +20,5 @@
     <!-- Transitive via Fallout -->
     <!-- Upstream issue: https://github.com/Fallout-build/Fallout/issues/731 -->
     <PackageReference Include="NuGet.Frameworks" Version="8.0.1" />
-    <!-- Upstream PR: https://github.com/Fallout-build/Fallout/pull/799 -->
-    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
